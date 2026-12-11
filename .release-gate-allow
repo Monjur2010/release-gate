@@ -1,0 +1,1 @@
+# <path glob> | <regex on the matched text> | <reason>  (one entry per line, reason required)
