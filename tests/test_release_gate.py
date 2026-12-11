@@ -174,3 +174,25 @@ def test_install_hooks_writes_untracked_hooks(repo, mask, monkeypatch):
     assert run("install-hooks", repo) == 0
     hook = repo / ".git" / "hooks" / "pre-commit"
     assert hook.exists() and os.access(hook, os.X_OK)
+
+
+def test_substring_pattern_catches_identifiers_and_subdomains(tmp_path):
+    m = tmp_path / "mask.txt"
+    m.write_text("re: acmecorp    # company as a substring\nword: Wile Coyote\n")
+    f = tmp_path / "code.py"
+    f.write_text("import acmecorp_env\nURL = 'https://mail.acmecorp.example'\nACMECORP_RAW_DIR = 1\nclass AcmeCorpClient: pass\n")
+    assert run("scan-path", f, "--mask", m) == 1
+
+
+def test_word_after_a_dot_is_caught(tmp_path):
+    m = tmp_path / "mask.txt"
+    m.write_text("word: Coyote\n")
+    f = tmp_path / "x.txt"
+    f.write_text("see wile.Coyote for details\n")
+    assert run("scan-path", f, "--mask", m) == 1
+
+
+def test_wording_hits_in_unknown_format_cannot_pass(repo, mask, tmp_path):
+    checker = tmp_path / "odd.py"
+    checker.write_text("import sys\nprint('something went wrong somehow')\nsys.exit(1)\n")
+    assert run("check", repo, "--mask", mask, "--wording-cmd", f"{sys.executable} {checker}") == 2

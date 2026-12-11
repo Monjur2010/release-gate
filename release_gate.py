@@ -79,7 +79,7 @@ def load_mask(path):
         raise GateError(f"mask list is empty: {p}")
     if words:
         alt = "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
-        regexes.append(re.compile(r"(?<![\w.])(?:" + alt + r")(?![\w])", re.I))
+        regexes.append(re.compile(r"(?<![\w])(?:" + alt + r")(?![\w])", re.I))
     return regexes, len(words)
 
 
@@ -233,14 +233,18 @@ def check_wording(rep, repo, files, cmd, skip):
     r = subprocess.run(argv + [str(Path(repo) / d) for d in docs], capture_output=True, text=True)
     if r.returncode not in (0, 1):
         raise GateError(f"wording checker failed (exit {r.returncode}): {(r.stderr or r.stdout).strip()[:200]}")
+    parsed = 0
     for line in r.stdout.splitlines():
         m = re.match(r"(.+?):(\d+): (.+?): (.*)$", line)
         if not m:
             continue
+        parsed += 1
         if m.group(3).strip().lower() in skip:
             continue
         rel = os.path.relpath(m.group(1), repo)
         rep.hit("wording", f"{rel}:{m.group(2)}", m.group(3))
+    if r.returncode == 1 and parsed == 0:
+        raise GateError("wording checker reported hits in a format the gate cannot read; refusing to pass")
 
 
 # ---------------- commands ----------------
