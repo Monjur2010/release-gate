@@ -124,9 +124,17 @@ class Report:
     def __init__(self, allow):
         self.allow, self.hits, self.allowed, self.notes = allow, [], [], []
 
+    @staticmethod
+    def file_of(where):
+        """The file path inside a finding location: README.md:38 -> README.md, history:<sha>:a/b.md -> a/b.md."""
+        if where.startswith("history:"):
+            return where.split(":", 2)[2] if where.count(":") >= 2 else where
+        head, sep, tail = where.rpartition(":")
+        return head if sep and tail.isdigit() else where
+
     def hit(self, check, where, text):
         for glob, rx, reason in self.allow:
-            if fnmatch.fnmatch(where, glob) and rx.search(text):
+            if (fnmatch.fnmatch(where, glob) or fnmatch.fnmatch(self.file_of(where), glob)) and rx.search(text):
                 self.allowed.append((check, where, text, reason))
                 return
         self.hits.append((check, where, text))

@@ -196,3 +196,19 @@ def test_wording_hits_in_unknown_format_cannot_pass(repo, mask, tmp_path):
     checker = tmp_path / "odd.py"
     checker.write_text("import sys\nprint('something went wrong somehow')\nsys.exit(1)\n")
     assert run("check", repo, "--mask", mask, "--wording-cmd", f"{sys.executable} {checker}") == 2
+
+
+def test_allow_entry_naming_a_root_file_covers_its_lines_and_its_history(repo, mask):
+    """An entry for README.md must cover README.md:3 now and history:<sha>:README.md later."""
+    (repo / "README.md").write_text("A tool for teams.\nIt reads files.\nBuilt for Acmecorp desks.\n")
+    (repo / ".release-gate-allow").write_text("README.md | ^Acmec[o]rp$ | the customer the tool is named for\n")
+    sh(repo, "add", "-A")
+    sh(repo, "commit", "-q", "-m", "Name the customer")
+    assert run("check", repo, "--mask", mask, "--no-wording") == 0
+
+
+def test_file_of_strips_line_numbers_and_history_prefix():
+    assert rg.Report.file_of("README.md:38") == "README.md"
+    assert rg.Report.file_of("history:abc123:docs/a.md") == "docs/a.md"
+    assert rg.Report.file_of("path:docs/a.md") == "path:docs/a.md"
+    assert rg.Report.file_of("commit-msg:abc123") == "commit-msg:abc123"

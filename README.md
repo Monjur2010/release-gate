@@ -58,6 +58,8 @@ docs/diagram.png | BINARY | drawn from made-up data, checked by eye
 README.md:* | ^example-db\d$ | documents the mask format
 ```
 
+A path glob matches the file a finding is in, so `README.md` covers every line of README.md and the same file in older commits. Write the regex so the allow file does not spell out the term itself (for example `^Acmec[o]rp$`), or the allow file becomes a finding of its own.
+
 ## Hooks
 
 `install-hooks` writes pre-commit and pre-push hooks into `.git/hooks`. They stay untracked because they hold local paths.
