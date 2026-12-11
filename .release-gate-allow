@@ -1,1 +1,5 @@
 # <path glob> | <regex on the matched text> | <reason>  (one entry per line, reason required)
+release_gate.py:* | ^cl[a]ude$ | the attribution patterns name the assistant trailer the gate hunts for
+tests/test_release_gate.py:* | ^cl[a]ude$ | the test builds an assistant trailer to prove the gate blocks it
+history:*:release_gate.py | ^cl[a]ude$ | same attribution patterns in earlier commits
+history:*:tests/test_release_gate.py | ^cl[a]ude$ | same test trailer in earlier commits
